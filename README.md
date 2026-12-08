@@ -313,3 +313,5 @@ npm run bench
 ```
 
 When Pino is available, the results include both synchronous and asynchronous Pino runs.
+#   l o g i x o - p r o  
+ 

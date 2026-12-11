@@ -1,6 +1,6 @@
 {
   "name": "logixo-pro",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "A fast, zero-dependency Node.js logger that delivers structured JSON, readable development output, secure redaction, and reliable file or stream logging",
   "main": "index.js",
   "types": "index.d.ts",

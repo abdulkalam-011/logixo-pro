@@ -123,11 +123,20 @@ function toFields(value) {
   return plain;
 }
 
+const pad = (n) => String(n).padStart(2, '0');
+
+// Terminals get the time only; files also get the date so lines from different days stay clear.
+function prettyTime(time, withDate) {
+  const d = new Date(time);
+  const clock = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  return withDate ? `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${clock}` : clock;
+}
+
 function prettyFormat(record, color) {
   const { level, time, msg, err, ...rest } = record;
   let label = level.toUpperCase().padEnd(5);
   if (color) label = `\x1b[${COLORS[level]}m${label}\x1b[0m`;
-  let text = `${new Date(time).toLocaleTimeString()} ${label} ${msg}`;
+  let text = `${prettyTime(time, !color)} ${label} ${msg}`;
   if (Object.keys(rest).length) text += ' ' + JSON.stringify(rest);
   if (err) text += '\n' + (err.stack || JSON.stringify(err));
   return text;
@@ -299,7 +308,7 @@ function httpLogger(logger) {
       const status = res.statusCode;
       const aborted = res.writableFinished === false;
       const name = status >= 500 ? 'error' : status >= 400 || aborted ? 'warn' : 'info';
-      const ms = Number(process.hrtime.bigint() - start) / 1e6;
+      const ms = Math.round(Number(process.hrtime.bigint() - start) / 1e4) / 100; // 2 decimals
       req.log[name]({ method: req.method, path: stripQuery(req.originalUrl || req.url), status, ms, aborted }, 'request completed');
     };
     res.on('finish', finish);

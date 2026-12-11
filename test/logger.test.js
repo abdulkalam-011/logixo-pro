@@ -134,3 +134,14 @@ test('objects inside the message are redacted', () => {
   logger.info('a', 'b', { password: 'secret' });
   assert.ok(!lines.join('').includes('secret'));
 });
+
+test('request time has at most 2 decimals and file-style pretty lines include the date', () => {
+  const { logger, last } = setup();
+  const res = Object.assign(new EventEmitter(), { statusCode: 200, setHeader() {} });
+  createLogger.httpLogger(logger)({ method: 'GET', url: '/', headers: {} }, res, () => {});
+  res.emit('finish');
+  assert.ok((String(last().ms).split('.')[1] || '').length <= 2);
+  const pretty = setup({ pretty: true });
+  pretty.logger.info('hello');
+  assert.match(pretty.lines[0], /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} /);
+});
